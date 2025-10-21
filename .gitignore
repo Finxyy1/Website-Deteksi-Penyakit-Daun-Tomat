@@ -1,0 +1,6 @@
+*.pt
+*.jpg
+*.txt
+*.yaml
+live_detect_tomato.py
+predict_tomato.py

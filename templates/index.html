@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deteksi Penyakit Tomat | Monitor Kesehatan Tanaman AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+    
+    * {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    
+    body {
+      background: #0d0d0d;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+    
+    /* Animated mesh gradient background */
+    .mesh-gradient {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 10% 20%, rgba(239, 68, 68, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 90% 80%, rgba(251, 146, 60, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.1) 0%, transparent 50%);
+      animation: meshMove 20s ease-in-out infinite;
+      z-index: 0;
+    }
+    
+    @keyframes meshMove {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.1) rotate(5deg); }
+    }
+    
+    /* Grid pattern overlay */
+    .grid-pattern {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        linear-gradient(rgba(239, 68, 68, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(239, 68, 68, 0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+      z-index: 1;
+      pointer-events: none;
+    }
+    
+    /* Neon glow cards */
+    .neon-card {
+      background: rgba(15, 15, 15, 0.8);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      box-shadow: 
+        0 0 20px rgba(239, 68, 68, 0.1),
+        inset 0 0 20px rgba(239, 68, 68, 0.05);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .neon-card:hover {
+      border-color: rgba(239, 68, 68, 0.5);
+      box-shadow: 
+        0 0 40px rgba(239, 68, 68, 0.3),
+        inset 0 0 30px rgba(239, 68, 68, 0.1);
+      transform: translateY(-5px);
+    }
+    
+    /* Glowing text effect */
+    .glow-text {
+      color: #ef4444;
+      text-shadow: 
+        0 0 10px rgba(239, 68, 68, 0.5),
+        0 0 20px rgba(239, 68, 68, 0.3),
+        0 0 30px rgba(239, 68, 68, 0.2);
+      animation: textGlow 3s ease-in-out infinite;
+    }
+    
+    @keyframes textGlow {
+      0%, 100% { text-shadow: 0 0 10px rgba(239, 68, 68, 0.5), 0 0 20px rgba(239, 68, 68, 0.3); }
+      50% { text-shadow: 0 0 20px rgba(239, 68, 68, 0.8), 0 0 30px rgba(239, 68, 68, 0.5); }
+    }
+    
+    /* Neon button */
+    .neon-btn {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      box-shadow: 
+        0 0 20px rgba(239, 68, 68, 0.5),
+        0 4px 20px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .neon-btn::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        45deg,
+        transparent,
+        rgba(255, 255, 255, 0.3),
+        transparent
+      );
+      transform: rotate(45deg);
+      animation: btnShine 3s linear infinite;
+    }
+    
+    @keyframes btnShine {
+      0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+      100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+    }
+    
+    .neon-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 
+        0 0 30px rgba(239, 68, 68, 0.8),
+        0 6px 30px rgba(0, 0, 0, 0.4);
+    }
+    
+    /* Pulse effect */
+    .pulse-ring {
+      animation: pulseRing 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    
+    @keyframes pulseRing {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.5;
+        transform: scale(1.1);
+      }
+    }
+    
+    /* File upload glow */
+    .upload-glow {
+      box-shadow: inset 0 0 30px rgba(239, 68, 68, 0.1);
+      transition: all 0.3s ease;
+    }
+    
+    .upload-glow:hover {
+      box-shadow: 
+        inset 0 0 50px rgba(239, 68, 68, 0.2),
+        0 0 30px rgba(239, 68, 68, 0.2);
+    }
+    
+    /* Loading spinner */
+    .spinner {
+      border: 3px solid rgba(239, 68, 68, 0.1);
+      border-top: 3px solid #ef4444;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    /* Status indicator */
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 10px #ef4444;
+      animation: blink 2s ease-in-out infinite;
+    }
+    
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* Fade in animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .animate-fadeIn {
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    /* Badge styles */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.375rem 0.875rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+  <!-- Background layers -->
+  <div class="mesh-gradient"></div>
+  <div class="grid-pattern"></div>
+
+  <div class="relative z-10">
+    <!-- Header -->
+    <header class="py-6 px-4 border-b border-red-500/20">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-4">
+            <div class="w-14 h-14 rounded-lg bg-gradient-to-br from-red-600 to-orange-600 flex items-center justify-center shadow-lg">
+              <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-2xl font-bold text-white tracking-tight">TOMATO AI</h1>
+              <p class="text-xs text-red-400 font-medium tracking-wider">SISTEM DETEKSI PENYAKIT</p>
+            </div>
+          </div>
+          <div class="flex items-center space-x-3">
+            <div class="status-dot"></div>
+            <span class="text-sm text-gray-400 font-medium">ONLINE</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="py-16 px-4">
+      <div class="max-w-7xl mx-auto text-center relative z-10">
+        <div class="inline-block mb-4">
+          <span class="px-4 py-2 rounded-full bg-red-500/10 border border-red-500/30 text-red-400 text-sm font-semibold tracking-wider">
+            🤖 DETEKSI BERTENAGA AI
+          </span>
+        </div>
+        <h2 class="text-6xl md:text-7xl font-bold mb-6 text-white">
+          PEMINDAI
+          <br>
+          <span class="glow-text">PENYAKIT TOMAT</span>
+        </h2>
+        <p class="text-gray-400 text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed">
+          Teknologi neural network canggih untuk identifikasi penyakit tanaman tomat secara instan dengan akurasi presisi
+        </p>
+        <div class="flex flex-wrap justify-center gap-4">
+          <div class="neon-card rounded-xl px-6 py-3">
+            <p class="text-red-400 font-bold text-sm">⚡ ANALISIS REAL-TIME</p>
+          </div>
+          <div class="neon-card rounded-xl px-6 py-3">
+            <p class="text-orange-400 font-bold text-sm">🎯 AKURASI 80.6%</p>
+          </div>
+          <div class="neon-card rounded-xl px-6 py-3">
+            <p class="text-yellow-400 font-bold text-sm">🔬 DEEP LEARNING</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content -->
+    <section class="py-10 px-4">
+      <div class="max-w-7xl mx-auto">
+        <div class="grid lg:grid-cols-2 gap-8">
+          
+          <!-- Upload Section -->
+          <div class="neon-card rounded-2xl p-8 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-40 h-40 bg-red-500/5 rounded-full blur-3xl"></div>
+            
+            <div class="relative z-10">
+              <div class="flex items-center space-x-3 mb-6">
+                <div class="w-12 h-12 rounded-xl bg-red-500/20 flex items-center justify-center border border-red-500/30">
+                  <svg class="w-6 h-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="text-2xl font-bold text-white">UNGGAH GAMBAR</h3>
+                  <p class="text-xs text-gray-500 tracking-wider">SERET & LEPAS ATAU KLIK</p>
+                </div>
+              </div>
+              
+              <form action="/predict" method="POST" enctype="multipart/form-data" id="uploadForm">
+                <div class="file-upload-wrapper mb-6">
+                  <label class="upload-glow flex flex-col items-center justify-center w-full h-56 border-2 border-dashed border-red-500/30 rounded-2xl cursor-pointer hover:border-red-500/60 transition-all duration-300 bg-red-500/5 relative overflow-hidden group">
+                    <div class="absolute inset-0 bg-gradient-to-br from-red-500/0 to-red-500/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <div class="flex flex-col items-center justify-center pt-5 pb-6 relative z-10">
+                      <div class="w-16 h-16 rounded-full bg-red-500/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <svg class="w-8 h-8 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                        </svg>
+                      </div>
+                      <p class="mb-2 text-sm text-gray-300 font-semibold">
+                        KLIK UNTUK UNGGAH <span class="text-red-400">ATAU SERET & LEPAS</span>
+                      </p>
+                      <p class="text-xs text-gray-600 tracking-wider">PNG, JPG, JPEG (MAKS 10MB)</p>
+                      <p id="fileName" class="mt-3 text-sm text-red-400 font-semibold"></p>
+                    </div>
+                    <input type="file" name="file" id="fileInput" required accept="image/*" class="hidden">
+                  </label>
+                </div>
+                
+                <button type="submit" class="neon-btn w-full py-4 px-6 rounded-xl text-white font-bold text-lg flex items-center justify-center space-x-3 relative">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                  </svg>
+                  <span>MULAI DETEKSI</span>
+                </button>
+              </form>
+              
+              <!-- Result Images (2 columns) -->
+              <div id="resultContainer" class="mt-8 {% if not detected_image %}hidden{% endif %} animate-fadeIn">
+                <div class="flex items-center justify-between mb-4">
+                  <div class="flex items-center space-x-2">
+                    <div class="w-10 h-10 rounded-xl bg-green-500/20 flex items-center justify-center border border-green-500/30">
+                      <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                      </svg>
+                    </div>
+                    <h4 class="text-xl font-bold text-white">HASIL DETEKSI</h4>
+                  </div>
+                  <button onclick="clearResult()" class="px-3 py-2 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-400 text-sm font-bold transition-all duration-300 border border-red-500/30">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                  </button>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                  <!-- Original Image -->
+                  <div>
+                    <p class="text-xs text-gray-500 font-bold tracking-wider mb-2">GAMBAR ASLI</p>
+                    <div class="rounded-xl overflow-hidden border border-red-500/30">
+                      {% if uploaded_image %}
+                      <img src="{{ url_for('static', filename='uploads/' + uploaded_image) }}" alt="Gambar Asli" class="w-full">
+                      {% endif %}
+                    </div>
+                  </div>
+                  <!-- Detected Image -->
+                  <div>
+                    <p class="text-xs text-gray-500 font-bold tracking-wider mb-2">HASIL DETEKSI</p>
+                    <div class="rounded-xl overflow-hidden border-2 border-green-500/50 shadow-lg shadow-green-500/20">
+                      {% if detected_image %}
+                      <img src="{{ url_for('static', filename='uploads/' + detected_image) }}" alt="Hasil Deteksi" class="w-full">
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Camera Section -->
+          <div class="neon-card rounded-2xl p-8 relative overflow-hidden">
+            <div class="absolute bottom-0 left-0 w-40 h-40 bg-orange-500/5 rounded-full blur-3xl"></div>
+            
+            <div class="relative z-10">
+              <div class="flex items-center space-x-3 mb-6">
+                <div class="w-12 h-12 rounded-xl bg-orange-500/20 flex items-center justify-center border border-orange-500/30">
+                  <svg class="w-6 h-6 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="text-2xl font-bold text-white">KAMERA LIVE</h3>
+                  <p class="text-xs text-gray-500 tracking-wider">MONITORING REAL-TIME</p>
+                </div>
+              </div>
+              
+              <div id="cameraPlaceholder" class="rounded-2xl overflow-hidden border-2 border-orange-500/30 bg-gradient-to-br from-orange-500/5 to-red-500/5 flex flex-col items-center justify-center h-96 relative">
+                <svg class="w-24 h-24 text-orange-400/50 mb-6 relative z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                </svg>
+                <p class="text-gray-500 mb-6 font-bold tracking-wider relative z-10">KAMERA SIAGA</p>
+                <button onclick="startCamera()" class="neon-btn py-3 px-8 rounded-xl text-white font-bold flex items-center space-x-3 relative z-10">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                  <span>AKTIFKAN KAMERA</span>
+                </button>
+              </div>
+              
+              <div id="cameraContainer" class="rounded-2xl overflow-hidden border-2 border-orange-500/30 shadow-lg shadow-orange-500/20 hidden relative">
+                <img src="" alt="Feed Kamera Live" class="w-full relative z-10" id="liveCamera">
+              </div>
+              
+              <div id="cameraControls" class="mt-6 flex items-center justify-between hidden">
+                <div class="flex items-center space-x-3">
+                  <div class="w-3 h-3 rounded-full bg-red-500 pulse-ring"></div>
+                  <span class="text-sm text-gray-400 font-bold tracking-wider">STREAMING LANGSUNG</span>
+                </div>
+                <div class="flex space-x-2">
+                  <button onclick="refreshCamera()" class="px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-white text-sm font-bold transition-all duration-300 flex items-center space-x-2 border border-white/10">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span>SEGARKAN</span>
+                  </button>
+                  <button onclick="stopCamera()" class="px-4 py-2 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-400 text-sm font-bold transition-all duration-300 flex items-center space-x-2 border border-red-500/30">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                    <span>HENTIKAN</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Disease Solutions Section -->
+    {% if detection_results %}
+    <section class="py-10 px-4">
+      <div class="max-w-7xl mx-auto">
+        <div class="neon-card rounded-2xl p-8 animate-fadeIn relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-60 h-60 bg-red-500/5 rounded-full blur-3xl"></div>
+          
+          <div class="relative z-10">
+            <div class="flex items-center space-x-3 mb-8">
+              <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-red-600 to-orange-600 flex items-center justify-center border-2 border-red-500/30">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-3xl font-bold text-white tracking-tight">ANALISIS & SOLUSI PENANGANAN</h3>
+                <p class="text-gray-500 mt-1 text-sm tracking-wider">REKOMENDASI BERBASIS DETEKSI AI</p>
+              </div>
+            </div>
+
+            {% for disease in detection_results %}
+            <div class="mb-10 last:mb-0">
+              <!-- Disease Header -->
+              <div class="bg-gradient-to-r from-red-500/10 to-orange-500/10 border border-red-500/40 rounded-2xl p-6 mb-6 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-red-500/10 rounded-full blur-2xl"></div>
+                
+                <div class="flex items-center justify-between relative z-10">
+                  <div>
+                    <h4 class="text-3xl font-bold text-white mb-3 tracking-tight">{{ disease.name }}</h4>
+                    <div class="flex items-center space-x-3">
+                      <span class="badge bg-green-500/20 border border-green-500/40 text-green-400">
+                        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        TERDETEKSI
+                      </span>
+                      <span class="text-sm text-gray-500 tracking-wider">CONFIDENCE: <span class="text-red-400 font-bold">{{ disease.confidence }}</span></span>
+                    </div>
+                  </div>
+                  <div class="text-7xl">
+                    {% if disease.class_name == 'Healthy' %}
+                    ✅
+                    {% elif disease.class_name == 'Early Blight' %}
+                    🍂
+                    {% elif disease.class_name == 'Late Blight' %}
+                    ⚠️
+                    {% elif disease.class_name == 'Leaf Miner' %}
+                    🐛
+                    {% elif disease.class_name == 'Leaf Mold' %}
+                    🍄
+                    {% elif disease.class_name == 'Mosaic Virus' %}
+                    🦠
+                    {% elif disease.class_name == 'Septoria' %}
+                    🔬
+                    {% elif disease.class_name == 'Spider Mites' %}
+                    🕷️
+                    {% elif disease.class_name == 'Yellow Leaf Curl Virus' %}
+                    🌿
+                    {% else %}
+                    🔍
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid md:grid-cols-3 gap-6">
+                <!-- Gejala -->
+                <div class="neon-card rounded-2xl p-6 border border-yellow-500/40 relative overflow-hidden">
+                  <div class="absolute top-0 right-0 w-24 h-24 bg-yellow-500/5 rounded-full blur-2xl"></div>
+                  <div class="relative z-10">
+                    <div class="flex items-center space-x-2 mb-4">
+                      <div class="w-12 h-12 rounded-xl bg-yellow-500/20 flex items-center justify-center border border-yellow-500/40">
+                        <svg class="w-6 h-6 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                        </svg>
+                      </div>
+                      <h5 class="text-lg font-bold text-white tracking-tight">GEJALA</h5>
+                    </div>
+                    <ul class="space-y-2.5">
+                      {% for symptom in disease.symptoms %}
+                      <li class="flex items-start space-x-2">
+                        <span class="text-yellow-400 mt-0.5 font-bold">•</span>
+                        <span class="text-sm text-gray-300 leading-relaxed">{{ symptom }}</span>
+                      </li>
+                      {% endfor %}
+                    </ul>
+                  </div>
+                </div>
+
+                <!-- Solusi Penanganan -->
+                <div class="neon-card rounded-2xl p-6 border border-green-500/40 relative overflow-hidden">
+                  <div class="absolute top-0 right-0 w-24 h-24 bg-green-500/5 rounded-full blur-2xl"></div>
+                  <div class="relative z-10">
+                    <div class="flex items-center space-x-2 mb-4">
+                      <div class="w-12 h-12 rounded-xl bg-green-500/20 flex items-center justify-center border border-green-500/40">
+                        <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                      </div>
+                      <h5 class="text-lg font-bold text-white tracking-tight">SOLUSI PENANGANAN</h5>
+                    </div>
+                    <ul class="space-y-2.5">
+                      {% for solution in disease.solutions %}
+                      <li class="flex items-start space-x-2">
+                        <span class="text-green-400 mt-0.5 font-bold">✓</span>
+                        <span class="text-sm text-gray-300 leading-relaxed">{{ solution }}</span>
+                      </li>
+                      {% endfor %}
+                    </ul>
+                  </div>
+                </div>
+
+                <!-- Pencegahan -->
+                <div class="neon-card rounded-2xl p-6 border border-blue-500/40 relative overflow-hidden">
+                  <div class="absolute top-0 right-0 w-24 h-24 bg-blue-500/5 rounded-full blur-2xl"></div>
+                  <div class="relative z-10">
+                    <div class="flex items-center space-x-2 mb-4">
+                      <div class="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center border border-blue-500/40">
+                        <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                        </svg>
+                      </div>
+                      <h5 class="text-lg font-bold text-white tracking-tight">PENCEGAHAN</h5>
+                    </div>
+                    <ul class="space-y-2.5">
+                      {% for prevention in disease.prevention %}
+                      <li class="flex items-start space-x-2">
+                        <span class="text-blue-400 mt-0.5 font-bold">🛡️</span>
+                        <span class="text-sm text-gray-300 leading-relaxed">{{ prevention }}</span>
+                      </li>
+                      {% endfor %}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- Features Grid -->
+    <section class="py-16 px-4">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-12">
+          <h3 class="text-4xl font-bold text-white mb-4">FITUR UTAMA</h3>
+          <p class="text-gray-500 tracking-wider">KEMAMPUAN CANGGIH UNTUK PERTANIAN PRESISI</p>
+        </div>
+        <div class="grid md:grid-cols-4 gap-6">
+          <div class="neon-card rounded-2xl p-6 text-center group">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-yellow-600 to-yellow-800 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+              <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+              </svg>
+            </div>
+            <h4 class="text-lg font-bold text-white mb-2">MONITOR LIVE</h4>
+            <p class="text-gray-500 text-sm">Pemantauan berkelanjutan secara real-time</p>
+          </div>
+          
+          <div class="neon-card rounded-2xl p-6 text-center group">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-pink-600 to-pink-800 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+              <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+              </svg>
+            </div>
+            <h4 class="text-lg font-bold text-white mb-2">AI POWERED</h4>
+            <p class="text-gray-500 text-sm">Teknologi deep neural network</p>
+          </div>
+          
+          <div class="neon-card rounded-2xl p-6 text-center group">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-red-600 to-red-800 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+              <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+              </svg>
+            </div>
+            <h4 class="text-lg font-bold text-white mb-2">DETEKSI INSTAN</h4>
+            <p class="text-gray-500 text-sm">Analisis cepat dalam hitungan milidetik</p>
+          </div>
+          
+          <div class="neon-card rounded-2xl p-6 text-center group">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-orange-600 to-orange-800 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+              <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
+            <h4 class="text-lg font-bold text-white mb-2">AKURASI TINGGI</h4>
+            <p class="text-gray-500 text-sm">Tingkat deteksi presisi 80.6%</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="py-12 px-4">
+      <div class="max-w-7xl mx-auto">
+        <div class="neon-card rounded-2xl p-8 relative overflow-hidden">
+          <div class="grid md:grid-cols-3 gap-8 relative z-10">
+            <div class="text-center">
+              <div class="text-5xl font-bold glow-text mb-2">80.6%</div>
+              <p class="text-gray-500 font-semibold tracking-wider">TINGKAT AKURASI</p>
+            </div>
+            <div class="text-center border-l border-r border-red-500/20">
+              <div class="text-5xl font-bold glow-text mb-2">&lt;0.5s</div>
+              <p class="text-gray-500 font-semibold tracking-wider">WAKTU DETEKSI</p>
+            </div>
+            <div class="text-center">
+              <div class="text-5xl font-bold glow-text mb-2">24/7</div>
+              <p class="text-gray-500 font-semibold tracking-wider">MONITORING</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 px-4 mt-16 border-t border-red-500/20">
+      <div class="max-w-7xl mx-auto text-center">
+        <div class="neon-card rounded-xl p-6 inline-block">
+          <p class="text-gray-400 font-semibold tracking-wider">POWERED BY <span class="glow-text">YOLO AI TECHNOLOGY</span></p>
+          <p class="text-sm text-gray-600 mt-2">© 2025 SISTEM DETEKSI PENYAKIT TOMAT</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+ <script>
+    // File upload preview
+    const fileInput = document.getElementById('fileInput');
+    const fileName = document.getElementById('fileName');
+    
+    fileInput.addEventListener('change', function(e) {
+      if (e.target.files.length > 0) {
+        fileName.textContent = '📁 ' + e.target.files[0].name;
+      }
+    });
+    
+    // Camera control functions
+    let cameraActive = false;
+    
+    function startCamera() {
+      const placeholder = document.getElementById('cameraPlaceholder');
+      const container = document.getElementById('cameraContainer');
+      const controls = document.getElementById('cameraControls');
+      const liveCamera = document.getElementById('liveCamera');
+      
+      // Hide placeholder, show camera
+      placeholder.classList.add('hidden');
+      container.classList.remove('hidden');
+      controls.classList.remove('hidden');
+      
+      // Start camera stream
+      liveCamera.src = "{{ url_for('live') }}?t=" + new Date().getTime();
+      cameraActive = true;
+    }
+    
+    function stopCamera() {
+      const placeholder = document.getElementById('cameraPlaceholder');
+      const container = document.getElementById('cameraContainer');
+      const controls = document.getElementById('cameraControls');
+      const liveCamera = document.getElementById('liveCamera');
+      
+      // Show placeholder, hide camera
+      placeholder.classList.remove('hidden');
+      container.classList.add('hidden');
+      controls.classList.add('hidden');
+      
+      // Stop camera stream
+      liveCamera.src = '';
+      cameraActive = false;
+    }
+    
+    function refreshCamera() {
+      if (cameraActive) {
+        const liveCamera = document.getElementById('liveCamera');
+        const currentSrc = liveCamera.src.split('?')[0];
+        liveCamera.src = currentSrc + '?t=' + new Date().getTime();
+      }
+    }
+    
+    // Result management
+    function clearResult() {
+      window.location.href = '/';
+    }
+    
+    // Form submission with loading state
+    document.getElementById('uploadForm').addEventListener('submit', function(e) {
+      const submitBtn = this.querySelector('button[type="submit"]');
+      submitBtn.innerHTML = '<div class="spinner mx-auto"></div>';
+      submitBtn.disabled = true;
+    });
+  </script>
+</body>
+</html>
